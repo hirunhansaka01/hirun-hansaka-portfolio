@@ -11,7 +11,7 @@ Supabase (Postgres + Storage) · Vercel.
 
 ## 1. What is actually implemented
 
-Everything below is real, running code — not a prototype:
+Features of my personal portfolio:
 
 | Area | Status |
 | --- | --- |
@@ -45,8 +45,6 @@ Everything below is real, running code — not a prototype:
   (recommended source size: 1920 × 1080) with centred CSS cropping. Opened project
   images retain their original proportions. Uploads are stored as-is in the
   `media` bucket; there is no server-side cropping/resizing/optimisation pipeline.
-- **Design deliverable:** the repository contains the website implementation,
-  not a separate editable UI prototype document.
 
 ---
 
@@ -351,7 +349,7 @@ The admin inbox at `/admin/messages` is a two-way inbox, not a mailto link.
    `not_configured` (draft saved, no credentials). The dashboard shows the whole
    thread under each message, so nothing is lost when SMTP is down.
 5. **Admin → Messages → Send test email** sends a one-line check to `SMTP_USER`
-   so you can confirm credentials without waiting for a real customer.
+   so you can confirm credentials without submitting a contact enquiry.
 
 ### Getting the App Password
 
@@ -426,7 +424,7 @@ node scripts/create-admin.mjs you@example.com "your password" "Your Name"
 
 ## 15. Security notes
 
-- The service-role key is **only** read in server files. Nothing sensitive is bundled to the client.
+- The service-role key is **only** read in server files. Server credentials must never be imported into browser code.
 - RLS is on for every table with no permissive policies — the anon key cannot touch the data even if a
   browser gets hold of it (the app never sends it anyway).
 - Sessions: HMAC-signed, `httpOnly`, 8h expiry, verified in middleware *and* in every mutation.
