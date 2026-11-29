@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { adminMutate } from './api';
 import Uploader from './Uploader';
 import ProjectModal from '../site/ProjectModal';
+import ProjectCover from '../site/ProjectCover';
 import type { Project, ProjectImage } from '../../lib/types';
 
 function slugify(value: string) {
@@ -84,9 +85,9 @@ export default function ProjectForm({
 
   return (
     <form onSubmit={onSubmit} className="a-form">
-      <div className="a-notice">Drafts stay private. Before publishing, add a summary, cover image and descriptive alt text. Case-study sections are optional: use only real details.</div>
-      {(!form.short_description || !form.cover_image_url || !form.cover_alt || gallery.some((_,i)=>!captions[i])) && <div className="a-notice" role="status">
-        Before publishing: {[!form.short_description && 'add a summary', !form.cover_image_url && 'add a cover', !form.cover_alt && 'describe the cover', gallery.some((_,i)=>!captions[i]) && 'consider captions for every gallery image'].filter(Boolean).join(' · ')}.
+      <div className="a-notice">Drafts stay private. Before publishing, add a summary. Cover photos are optional; uploaded covers need descriptive alt text. Case-study sections are optional: use only real details.</div>
+      {(!form.short_description || (form.cover_image_url && !form.cover_alt) || gallery.some((_,i)=>!captions[i])) && <div className="a-notice" role="status">
+        Before publishing: {[!form.short_description && 'add a summary', form.cover_image_url && !form.cover_alt && 'describe the cover', gallery.some((_,i)=>!captions[i]) && 'consider captions for every gallery image'].filter(Boolean).join(' · ')}.
       </div>}
       <button type="button" className="a-btn" onClick={()=>setPreview(true)}>Preview unsaved project</button>
       {preview && <ProjectModal list={[{project:{...project,...form,id:project?.id || 'preview',slug:form.slug || slugify(form.title),title:form.title || 'Untitled project',categories:form.categories.split(',').map(s=>s.trim()).filter(Boolean),technologies:form.technologies.split(',').map(s=>s.trim()).filter(Boolean),status:form.status as 'draft'|'published',sort_order:Number(form.sort_order),created_at:project?.created_at || '',updated_at:project?.updated_at || ''},images:gallery.map((url,i)=>({id:String(i),project_id:project?.id || '',image_url:url,caption:captions[i] || null,sort_order:i}))}]} index={0} onIndex={()=>{}} onClose={()=>setPreview(false)} />}
@@ -201,7 +202,7 @@ export default function ProjectForm({
           <h2>Media</h2>
         </div>
         <div className="a-panel-body a-form">
-          <div className="a-field"><label htmlFor="cover_alt">Cover image description (alt text) *</label><input id="cover_alt" value={form.cover_alt} onChange={e=>set('cover_alt',e.target.value)} /><span className="hint">Describe the artwork, not just “image”. Recommended cover: 1920 × 1080.</span></div>
+          <div className="a-field"><label htmlFor="cover_alt">Cover image description (required only for uploaded covers)</label><input id="cover_alt" value={form.cover_alt} onChange={e=>set('cover_alt',e.target.value)} /><span className="hint">Describe the artwork, not just “image”. Recommended cover: 1920 × 1080.</span></div>
           {([['project_role','Your role'],['brief','Brief / audience'],['outcome','Outcome (only verified facts)']] as const).map(([key,label])=><div className="a-field" key={key}><label htmlFor={key}>{label}</label><textarea id={key} value={form[key]} onChange={e=>set(key,e.target.value)} /></div>)}
           <div className="a-field">
             <label htmlFor="cover_image_url">Cover image URL — recommended 1920 × 1080 (16:9)</label>
@@ -212,13 +213,15 @@ export default function ProjectForm({
               placeholder="https://…"
             />
             <span className="hint">
-              Paste any public image URL, or upload a file straight into Supabase Storage.
+              Optional: leave blank for an automatic project-name cover. Upload a photo later to replace it.
             </span>
             <div style={{ marginTop: '0.35rem' }}>
               <Uploader label="Upload cover" onUploaded={(url) => set('cover_image_url', url)} />
             </div>
           </div>
 
+          {!form.cover_image_url && <div style={{maxWidth:420}}><ProjectCover title={form.title || 'Project name'} /><span className="hint">Automatic cover — no image upload needed.</span></div>}
+          <button type="button" className="a-btn" onClick={()=>set('cover_image_url','')}>Use automatic project-name cover</button>
           {form.cover_image_url ? (
             <div style={{ border: '1px solid var(--a-line)', borderRadius: 4, overflow: 'hidden', maxWidth: 340 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

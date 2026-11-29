@@ -1,3 +1,4 @@
+import ProjectCover from '../../../components/site/ProjectCover';
 import ProjectGallery from '../../../components/site/ProjectGallery';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -84,7 +85,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               />
             </div>
           </section>
-        ) : null}
+        ) : <section className="shell"><ProjectCover title={project.title} /></section>}
 
         <section className="shell section">
           <div className="about-grid">

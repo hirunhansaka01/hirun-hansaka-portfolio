@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ProjectGallery from './ProjectGallery';
+import ProjectCover from './ProjectCover';
 import type { Project, ProjectImage } from '../../lib/types';
 
 type Entry = { project: Project; images: ProjectImage[] };
@@ -65,7 +66,7 @@ export default function ProjectModal({ list, index, onIndex, onClose }: ModalPro
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={project.cover_image_url} alt={project.cover_alt || `${project.title} cover`} />
           </div>
-        ) : null}
+        ) : <ProjectCover title={project.title} />}
 
         <div className="modal-body">
           <div>

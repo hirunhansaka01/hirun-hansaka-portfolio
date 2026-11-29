@@ -1691,3 +1691,10 @@ html[data-intro='skip'] .loader { display: none; }
 .gallery-stage[data-zoom='true'] img { max-width: none; max-height: none; width: 180%; }
 .preview-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 10001; background: var(--accent); color: var(--accent-fg); padding: .6rem; text-align: center; font-size: .8rem; }
 
+
+/* Automatic title artwork: no upload required, always a consistent 16:9. */
+.project-auto-cover { position: relative; isolation: isolate; width: 100%; aspect-ratio: 16 / 9; display: flex; align-items: center; padding: 10%; overflow: hidden; background: var(--bg-elevated); color: var(--fg); border: 1px solid var(--line); container-type: inline-size; }
+.project-auto-cover::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 5%; background: var(--accent); }
+.project-auto-mark { position: absolute; right: 6%; top: 5%; color: var(--accent); font-family: var(--font-display); font-weight: 700; font-size: clamp(1rem, 5cqw, 3rem); }
+.project-auto-title { font-family: var(--font-display); font-size: clamp(1.25rem, 10cqw, 5rem); font-weight: 500; line-height: 1.05; letter-spacing: -.04em; overflow-wrap: anywhere; text-transform: uppercase; max-width: 100%; }
+.project-auto-signature { position: absolute; bottom: 10%; left: 10%; font-family: var(--font-mono); color: var(--fg-muted); font-size: clamp(.5rem, 1.8cqw, .8rem); letter-spacing: .12em; text-transform: uppercase; }

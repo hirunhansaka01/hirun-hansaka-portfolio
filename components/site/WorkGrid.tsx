@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { Project, ProjectImage } from '../../lib/types';
 import ProjectModal from './ProjectModal';
+import ProjectCover from './ProjectCover';
 
 const INITIAL_COUNT = 6;
 const STEP = 6;
@@ -105,7 +106,7 @@ export default function WorkGrid({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.cover_image_url} alt={`${p.title} preview`} loading="lazy" />
                 ) : (
-                  <div className="thumb-fallback">{p.title}</div>
+                  <ProjectCover title={p.title} />
                 )}
                 {p.category ? <span className="project-badge">{p.category}</span> : null}
               </div>

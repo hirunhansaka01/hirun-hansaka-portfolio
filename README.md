@@ -536,3 +536,11 @@ Canonical sitemap, robots and email links use `lib/site-url.ts`.
 For a fresh database, apply `sql/publishing-upgrade.sql` after the main schema.
 The upgrade has been applied to the existing portfolio database. These tests do
 not replace browser/accessibility testing or a comprehensive security review.
+
+### Automatic project covers
+Project photos are optional. Leave the cover URL empty, or choose **Use automatic
+project-name cover** in the editor, to display 16:9 typographic artwork with the
+project title, Hirun Hansaka signature and active backend accent colour. The same
+artwork is used on the homepage, Work archive, modal and case-study page. Uploading
+or pasting a real cover replaces it. Publishing still requires a summary; custom
+photos require alt text, while automatic title artwork supplies its own label.

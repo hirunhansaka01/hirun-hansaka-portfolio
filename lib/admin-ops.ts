@@ -68,7 +68,7 @@ export async function saveProjectOp(input: Record<string, unknown>) {
   };
 
   if (Array.isArray(input.gallery)) for (const url of input.gallery) webUrl(url, 'Gallery image');
-  if (payload.status === 'published' && (!payload.short_description || !payload.cover_image_url || !payload.cover_alt)) throw new Error('Published projects need a summary, cover image and cover alt text.');
+  if (payload.status === 'published' && (!payload.short_description || (payload.cover_image_url && !payload.cover_alt))) throw new Error('Published projects need a summary and alt text if a cover photo is supplied.');
   const sb = supabaseAdmin();
   let projectId = id;
 
@@ -110,7 +110,7 @@ export async function toggleProjectOp(id: string, next: string) {
   const status = next === 'draft' ? 'draft' : 'published';
   if (status === 'published') {
     const {data} = await supabaseAdmin().from('projects').select('short_description,cover_image_url,cover_alt').eq('id',id).single();
-    if(!data?.short_description || !data.cover_image_url || !data.cover_alt) throw new Error('Add a summary, cover and alt text in the project editor before publishing.');
+    if(!data?.short_description || (data.cover_image_url && !data.cover_alt)) throw new Error('Add a summary and, if using a photo, cover alt text before publishing.');
   }
 
   await supabaseAdmin()
