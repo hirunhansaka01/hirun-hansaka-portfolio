@@ -83,30 +83,34 @@ export default function ThemeProvider({
       root.dataset.themeTransition = 'running';
       const overlay = overlayRef.current;
       try {
-        if (!overlay) { commit(); return; }
         const small = `circle(0px at ${x}px ${y}px)`;
         const large = `circle(${Math.ceil(radius) + 12}px at ${x}px ${y}px)`;
-        overlay.style.background = background;
-        overlay.style.opacity = reduced ? '0' : '1';
-        overlay.style.clipPath = reduced ? 'none' : small;
-        // Animate a real DOM layer. This avoids snapshot lifecycle issues and
-        // is not cancelled by the site's CSS reduced-motion duration reset.
-        if (reduced) {
-          await overlay.animate({ opacity: [0, 1] }, { duration: 450, fill: 'forwards' }).finished;
+        type Transition = { ready: Promise<void>; finished: Promise<void> };
+        const doc = document as Document & { startViewTransition?: (update: () => void) => Transition };
+        if (doc.startViewTransition) {
+          const transition = doc.startViewTransition(commit);
+          const finished = transition.finished.catch(() => {});
+          await transition.ready;
+          const reveal = root.animate(reduced ? {opacity:[0,1]} : {clipPath:[small,large]}, {
+            duration: reduced ? 250 : 850,
+            easing: 'cubic-bezier(.4,0,.2,1)',
+            fill: 'forwards',
+            pseudoElement: '::view-transition-new(root)',
+          });
+          await reveal.finished;
+          await finished;
+          reveal.cancel();
         } else {
-          await overlay.animate({ clipPath: [small, large] }, {
-            duration: 700, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards'
+          // Legacy fallback: no shrinking/closing circle or blank-screen hold.
+          if (!overlay) { commit(); return; }
+          overlay.style.background = background;
+          overlay.style.opacity = '1';
+          overlay.style.clipPath = reduced ? 'none' : small;
+          await overlay.animate(reduced ? {opacity:[0,1]} : {clipPath:[small,large]}, {
+            duration: reduced ? 200 : 650, easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'
           }).finished;
-        }
-        commit();
-        // Keep the updated page covered until it has painted with its new tokens.
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-        if (reduced) {
-          await overlay.animate({ opacity: [1, 0] }, { duration: 450, fill: 'forwards' }).finished;
-        } else {
-          await overlay.animate({ clipPath: [large, small] }, {
-            duration: 600, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards'
-          }).finished;
+          commit();
+          await overlay.animate({opacity:[1,0]},{duration:180,fill:'forwards'}).finished;
         }
       } catch { commit(); }
       finally {
