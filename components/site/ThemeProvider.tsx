@@ -88,7 +88,7 @@ export default function ThemeProvider({
         // Real fixed DOM layer, anchored at the viewport's top-right corner.
         // Explicitly requested button animation; reduced motion uses a shorter
         // single sweep, without any extra pulses, rotation or reverse movement.
-        overlay.style.background = tokens?.[next]?.accent || getComputedStyle(root).getPropertyValue('--accent').trim() || background;
+        overlay.style.background = getComputedStyle(root).getPropertyValue('--accent').trim() || tokens?.[theme]?.accent || background;
         overlay.style.clipPath = small;
         overlay.style.opacity = '1';
         await overlay.animate({clipPath:[small,large]}, {
@@ -109,7 +109,7 @@ export default function ThemeProvider({
         delete root.dataset.themeTransition;
       }
     },
-    [tokens]
+    [tokens, theme]
   );
 
   return (
