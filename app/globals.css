@@ -1222,7 +1222,7 @@ html[data-fx='on'] .work-grid .project-card[data-grow='true'] {
 
 .ink-overlay {
   position: fixed; inset: 0; z-index: 9998; pointer-events: none;
-  opacity: 0; clip-path: circle(0 at 50% 50%);
+  opacity: 0; clip-path: circle(0 at 100% 0);
 }
 
 /* Theme tokens change underneath the opaque animated circle. */
@@ -1691,15 +1691,3 @@ html[data-intro='skip'] .loader { display: none; }
 .gallery-stage[data-zoom='true'] img { max-width: none; max-height: none; width: 180%; }
 .preview-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 10001; background: var(--accent); color: var(--accent-fg); padding: .6rem; text-align: center; font-size: .8rem; }
 
-/* One-way reveal of the NEW theme snapshot; old page remains visible outside. */
-html[data-theme-transition='running']::view-transition-group(root) { animation-duration: 850ms !important; }
-html[data-theme-transition='running']::view-transition-old(root),
-html[data-theme-transition='running']::view-transition-new(root) {
-  animation: none !important;
-  mix-blend-mode: normal;
-}
-html[data-theme-transition='running']::view-transition-old(root) { z-index: 1; }
-html[data-theme-transition='running']::view-transition-new(root) { z-index: 2; }
-@media (prefers-reduced-motion: reduce) {
-  html[data-theme-transition='running']::view-transition-group(root) { animation-duration: 250ms !important; }
-}

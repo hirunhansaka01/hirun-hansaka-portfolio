@@ -61,13 +61,12 @@ export default function ThemeProvider({
   }, [defaultTheme]);
 
   const toggle = useCallback(
-    async (event: React.MouseEvent<HTMLElement>) => {
+    async (_event: React.MouseEvent<HTMLElement>) => {
       if (busy.current) return;
       const root = document.documentElement;
       const next: Theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      const rect = event.currentTarget.getBoundingClientRect();
-      const x = rect.left + rect.width / 2;
-      const y = rect.top + rect.height / 2;
+      const x = window.innerWidth;
+      const y = 0;
       const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
       const background = tokens?.[next]?.bg || (next === 'dark' ? '#0B0B0B' : '#F5F5F2');
       let committed = false;
@@ -83,35 +82,22 @@ export default function ThemeProvider({
       root.dataset.themeTransition = 'running';
       const overlay = overlayRef.current;
       try {
+        if (!overlay) { commit(); return; }
         const small = `circle(0px at ${x}px ${y}px)`;
-        const large = `circle(${Math.ceil(radius) + 12}px at ${x}px ${y}px)`;
-        type Transition = { ready: Promise<void>; finished: Promise<void> };
-        const doc = document as Document & { startViewTransition?: (update: () => void) => Transition };
-        if (doc.startViewTransition) {
-          const transition = doc.startViewTransition(commit);
-          const finished = transition.finished.catch(() => {});
-          await transition.ready;
-          const reveal = root.animate(reduced ? {opacity:[0,1]} : {clipPath:[small,large]}, {
-            duration: reduced ? 250 : 850,
-            easing: 'cubic-bezier(.4,0,.2,1)',
-            fill: 'forwards',
-            pseudoElement: '::view-transition-new(root)',
-          });
-          await reveal.finished;
-          await finished;
-          reveal.cancel();
-        } else {
-          // Legacy fallback: no shrinking/closing circle or blank-screen hold.
-          if (!overlay) { commit(); return; }
-          overlay.style.background = background;
-          overlay.style.opacity = '1';
-          overlay.style.clipPath = reduced ? 'none' : small;
-          await overlay.animate(reduced ? {opacity:[0,1]} : {clipPath:[small,large]}, {
-            duration: reduced ? 200 : 650, easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'
-          }).finished;
-          commit();
-          await overlay.animate({opacity:[1,0]},{duration:180,fill:'forwards'}).finished;
-        }
+        const large = `circle(${Math.ceil(radius) + 16}px at ${x}px ${y}px)`;
+        // Real fixed DOM layer, anchored at the viewport's top-right corner.
+        // Explicitly requested button animation; reduced motion uses a shorter
+        // single sweep, without any extra pulses, rotation or reverse movement.
+        overlay.style.background = tokens?.[next]?.accent || getComputedStyle(root).getPropertyValue('--accent').trim() || background;
+        overlay.style.clipPath = small;
+        overlay.style.opacity = '1';
+        await overlay.animate({clipPath:[small,large]}, {
+          duration: reduced ? 400 : 950,
+          easing:'cubic-bezier(.65,0,.2,1)', fill:'forwards'
+        }).finished;
+        commit();
+        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+        await overlay.animate({opacity:[1,0]}, {duration: reduced ? 120 : 320,fill:'forwards'}).finished;
       } catch { commit(); }
       finally {
         if (overlay) {
