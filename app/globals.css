@@ -1630,7 +1630,8 @@ html[data-intro='skip'] .loader { display: none; }
 /* Animate the name itself, with no extra loader decorations. */
 .name-intro-text { display: flex; flex-wrap: wrap; justify-content: center; gap: .32em; padding: 1rem; font-family: var(--font-josefin), sans-serif; font-size: clamp(1.7rem, 6vw, 3.25rem); font-weight: 500; letter-spacing: .015em; }
 .name-intro-word { display: inline-flex; overflow: hidden; padding-block: .2em; }
-.name-intro-letter { display: inline-block; animation: name-letter-arrive 850ms cubic-bezier(.22,1,.36,1) both; }
+.name-intro-letter { display: inline-block; }
+.name-intro[data-playing='true'] .name-intro-letter { animation: name-letter-arrive 850ms cubic-bezier(.22,1,.36,1) both; }
 @keyframes name-letter-arrive {
   0% { opacity: 0; transform: translateY(105%) rotate(6deg); color: var(--accent, #FF6300); }
   45% { opacity: 1; color: var(--accent, #FF6300); }
@@ -1639,4 +1640,18 @@ html[data-intro='skip'] .loader { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .name-intro-letter { animation: none; }
   .name-intro { transition-duration: 150ms; }
+}
+
+/* Portrait introduction is timed from the loader's actual removal. */
+.portrait-frame--hero[data-colour] img { transition: filter 850ms ease; }
+.portrait-frame--hero[data-colour='mono'] img { filter: grayscale(1) contrast(1.02); }
+.portrait-frame--hero[data-colour='colour'] img { filter: grayscale(0) contrast(1.02) saturate(1.05); }
+.portrait-frame--hero[data-colour]:hover img { filter: grayscale(1) contrast(1.12); }
+@media (prefers-reduced-motion: reduce) {
+  .name-intro[data-playing='true'] .name-intro-letter { animation: none; }
+  .portrait-frame--hero[data-colour] img { transition: none; }
+}
+.name-intro[data-playing='false'] .name-intro-letter { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .name-intro[data-playing='false'] .name-intro-letter { opacity: 1; }
 }

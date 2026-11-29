@@ -10,6 +10,29 @@ import { useEffect } from 'react';
  */
 export default function HeroParallax() {
   useEffect(() => {
+    const portrait = document.querySelector<HTMLElement>('.portrait-frame--hero');
+    if (!portrait) return;
+    let hold: ReturnType<typeof setTimeout>;
+    let fallback: ReturnType<typeof setTimeout>;
+    let started = false;
+    const reveal = () => {
+      if (started) return;
+      started = true;
+      portrait.dataset.colour = 'mono';
+      hold = setTimeout(() => { portrait.dataset.colour = 'colour'; }, 500);
+    };
+    portrait.dataset.colour = 'mono';
+    window.addEventListener('hh:intro-complete', reveal);
+    if (document.documentElement.dataset.intro === 'complete') reveal();
+    fallback = setTimeout(reveal, 4500);
+    return () => {
+      clearTimeout(hold); clearTimeout(fallback);
+      window.removeEventListener('hh:intro-complete', reveal);
+      delete portrait.dataset.colour;
+    };
+  }, []);
+
+  useEffect(() => {
     const stage = document.querySelector<HTMLElement>('[data-hero-stage]');
     if (!stage) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
