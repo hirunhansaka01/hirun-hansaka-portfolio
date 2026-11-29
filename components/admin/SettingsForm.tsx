@@ -123,7 +123,7 @@ export default function SettingsForm({
         <div className="a-panel-head">
           <h2>{title}</h2>
           <span style={{ color: 'var(--a-muted)', fontSize: '0.75rem' }}>
-            Changes appear on the public site immediately after saving.
+            Save changes, then reload the public page to see them.
           </span>
         </div>
         <div className="a-panel-body a-form">
@@ -141,11 +141,8 @@ export default function SettingsForm({
                 <Field name="owner_name" label="Owner name" defaultValue={settings.owner_name} placeholder="Hirun Hansaka" />
               </div>
               <div className="a-grid-2">
-                <Field name="role_line" label="Role line (under the hero)" defaultValue={settings.role_line} />
-                <Field name="availability_text" label="Availability badge" defaultValue={settings.availability_text} />
               </div>
               <div className="a-grid-2">
-                <Field name="location_label" label="Location label" defaultValue={settings.location_label} />
                 <Field
                   name="profile_image_url"
                   label="Profile photograph URL"
@@ -202,20 +199,11 @@ export default function SettingsForm({
                   hint="Shown small and orange, e.g. “Hey there”"
                 />
                 </div>
+              <Field name="hero_tagline" label="Tagline below roles" defaultValue={settings.hero_tagline} hint="Leave blank to hide." />
               <div className="a-grid-2">
-                <Field name="hero_line_1" label="Headline line 1" defaultValue={settings.hero_line_1} />
-                <Field name="hero_line_2" label="Headline line 2" defaultValue={settings.hero_line_2} />
+                <Field name="hero_cta_primary" label="Work button text" defaultValue={settings.hero_cta_primary} />
+                <Field name="hero_cta_secondary" label="Contact button text" defaultValue={settings.hero_cta_secondary} />
               </div>
-              <div className="a-grid-2">
-                <Field name="hero_line_3" label="Headline line 3" defaultValue={settings.hero_line_3} />
-                <Field
-                  name="hero_accent"
-                  label="Orange word"
-                  defaultValue={settings.hero_accent}
-                  hint="The word in the headline that renders in the accent colour."
-                />
-              </div>
-              <Field name="hero_scroll_label" label="Scroll cue label" defaultValue={settings.hero_scroll_label} />
 
               <div className="a-section-label">Section labels</div>
               <div className="a-grid-2">

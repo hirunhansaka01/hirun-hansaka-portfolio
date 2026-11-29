@@ -1,8 +1,7 @@
-import { getSkills, getServices, getExperiments, getSocials, getSettings } from '../../../lib/queries';
+import { getSkills, getServices, getSocials, getSettings } from '../../../lib/queries';
 import SettingsForm from '../../../components/admin/SettingsForm';
 import {
   DeleteContentButton,
-  ExperimentAdder,
   ServiceAdder,
   SkillAdder,
   SocialAdder,
@@ -11,10 +10,9 @@ import {
 export const dynamic = 'force-dynamic';
 
 export default async function ContentPage() {
-  const [skills, services, experiments, socials, settings] = await Promise.all([
+  const [skills, services, socials, settings] = await Promise.all([
     getSkills(),
     getServices(),
-    getExperiments(),
     getSocials(),
     getSettings(),
   ]);
@@ -34,7 +32,7 @@ export default async function ContentPage() {
       </div>
 
       {/* HOMEPAGE + ABOUT TEXT */}
-      <SettingsForm settings={settings} sections={['homepage']} title="Homepage & about text" />
+      <SettingsForm settings={settings} sections={['identity', 'homepage', 'about']} title="Hero, typewriter & about" />
 
       {/* SKILLS */}
       <div className="a-panel">
@@ -110,51 +108,6 @@ export default async function ContentPage() {
             </table>
           ) : (
             <div className="a-empty">No services yet.</div>
-          )}
-        </div>
-      </div>
-
-      {/* EXPERIMENTS */}
-      <div className="a-panel">
-        <div className="a-panel-head">
-          <h2>Creative lab experiments ({experiments.length})</h2>
-        </div>
-        <div className="a-panel-body">
-          <ExperimentAdder />
-
-          {experiments.length ? (
-            <table className="a-table">
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Type</th>
-                  <th>Link</th>
-                  <th style={{ textAlign: 'right' }}>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {experiments.map((e) => (
-                  <tr key={e.id}>
-                    <td>
-                      <span className="cell-title">
-                        {e.media_url && e.media_type === 'image' ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img className="thumb-xs" src={e.media_url} alt="" />
-                        ) : null}
-                        {e.title}
-                      </span>
-                    </td>
-                    <td style={{ color: 'var(--a-muted)' }}>{e.media_type}</td>
-                    <td style={{ color: 'var(--a-muted)' }}>{e.link_url ? 'Yes' : '—'}</td>
-                    <td className="a-row-actions">
-                      <DeleteContentButton kind="experiment" id={e.id} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <div className="a-empty">No experiments yet.</div>
           )}
         </div>
       </div>

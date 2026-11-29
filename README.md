@@ -468,3 +468,12 @@ fallback has been removed so old deployment passwords cannot bypass account chan
 Existing sessions from before this update require a fresh login.
 Public email/phone/WhatsApp remain under Settings; social links under Content.
 Google SMTP credentials are server environment settings, separate from login/public email.
+
+### Current Content dashboard
+Content mirrors the public layout: hero identity/portrait, greeting, typewriter
+phrases and timings, tagline, CTA labels, section headings, about biography,
+skills, services and social links. Obsolete three-line headline, accent-word,
+scroll-cue, availability badge and Creative Lab controls are no longer shown.
+Contact details, footer, SEO and theme remain in Settings. Project cards and
+galleries remain under Projects. The public intro is name-only with a subtle
+text reveal and fade-out: no progress bar, percentage, ring or extra captions.
