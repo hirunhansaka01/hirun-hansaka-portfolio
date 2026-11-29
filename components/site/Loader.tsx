@@ -24,7 +24,7 @@ export default function Loader({ name }: { name: string }) {
       exit = setTimeout(() => setShow(false), 450);
     };
     const ready = () => {
-      const remaining = Math.max(0, 1100 - (performance.now() - start));
+      const remaining = Math.max(0, 1700 - (performance.now() - start));
       minimum = setTimeout(finish, remaining);
     };
     const start = performance.now();
@@ -40,6 +40,14 @@ export default function Loader({ name }: { name: string }) {
   }, [pathname]);
   if (!show) return null;
   return <div className="name-intro" data-done={done} role="status" aria-label={`Loading ${name || 'Hirun Hansaka'}`}>
-    <span className="name-intro-text">{name || 'Hirun Hansaka'}</span>
+    <span className="name-intro-text" aria-hidden="true" key={pathname}>
+      {(name || 'Hirun Hansaka').split(' ').map((word, wi, words) => {
+        const offset = words.slice(0, wi).join(' ').length + (wi ? 1 : 0);
+        return <span className="name-intro-word" key={wi}>
+          {Array.from(word).map((letter, i) => <span className="name-intro-letter" key={i}
+            style={{ animationDelay: `${(offset + i) * 45}ms` }}>{letter}</span>)}
+        </span>;
+      })}
+    </span>
   </div>;
 }
