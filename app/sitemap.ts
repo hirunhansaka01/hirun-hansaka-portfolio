@@ -1,8 +1,9 @@
+import { SITE_URL } from '../lib/site-url';
 import type { MetadataRoute } from 'next';
 import { getPublicSiteData } from '../lib/queries';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://hirun-hansaka.vercel.app';
+  const base = SITE_URL;
   let projects: { slug: string; updated_at: string }[] = [];
   try {
     const data = await getPublicSiteData();

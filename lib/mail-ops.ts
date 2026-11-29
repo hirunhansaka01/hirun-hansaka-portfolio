@@ -1,3 +1,4 @@
+import { SITE_URL } from './site-url';
 import { supabaseAdmin, hasSupabaseEnv } from './supabase';
 import { requireSession } from './auth';
 import { logActivity } from './queries';
@@ -45,7 +46,7 @@ export async function sendReplyOp(payload: Record<string, unknown>) {
     try {
       const settings = await sb.from('site_settings').select('owner_name').eq('id', 1).maybeSingle();
       const ownerName = settings.data?.owner_name || 'Hirun Hansaka';
-      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hirun-hansaka-portfolio.vercel.app';
+      const siteUrl = SITE_URL;
 
       const info = await mailer().sendMail({
         from: fromAddress(),

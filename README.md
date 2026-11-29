@@ -477,3 +477,11 @@ scroll-cue, availability badge and Creative Lab controls are no longer shown.
 Contact details, footer, SEO and theme remain in Settings. Project cards and
 galleries remain under Projects. The public intro is name-only with a subtle
 text reveal and fade-out: no progress bar, percentage, ring or extra captions.
+
+### Response header hardening
+Global responses send CSP, X-Frame-Options DENY, nosniff, strict-origin-when-cross-origin,
+and a restrictive Permissions-Policy. Next.js's X-Powered-By header is disabled.
+The baseline CSP allows inline script/style for Next hydration, theme boot and
+existing inline styles; it is NOT a strict nonce-based CSP and does not eliminate
+XSS risk. Browser verification of public/admin workflows remains required.
+Canonical sitemap, robots and email links use `lib/site-url.ts`.

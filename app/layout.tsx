@@ -1,3 +1,4 @@
+import { SITE_URL } from '../lib/site-url';
 import type { Metadata, Viewport } from 'next';
 import { Josefin_Sans, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
@@ -32,6 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
     'Personal portfolio of Hirun Hansaka — Sri Lankan web developer, graphic designer, and visual content creator.';
 
   return {
+    metadataBase: new URL(SITE_URL),
     title: {
       default: title,
       template: `%s — ${s.owner_name || 'Hirun Hansaka'}`,
