@@ -7,6 +7,8 @@ export type ThemeTokens = {
 
 export type SiteSettings = {
   id: number;
+  cv_url?: string | null;
+  cv_label?: string | null;
   site_title: string;
   meta_description: string | null;
   og_image_url: string | null;
@@ -73,6 +75,10 @@ export type Project = {
   process: string | null;
   technologies: string[];
   year: string | null;
+  cover_alt?: string | null;
+  project_role?: string | null;
+  brief?: string | null;
+  outcome?: string | null;
   cover_image_url: string | null;
   live_url: string | null;
   github_url: string | null;
@@ -124,6 +130,10 @@ export type ContactMessage = {
   email: string;
   subject: string | null;
   message: string;
+  service?: string | null;
+  timeline?: string | null;
+  budget?: string | null;
+  enquiry_stage?: string;
   status: 'unread' | 'read' | 'archived';
   created_at: string;
 };

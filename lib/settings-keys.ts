@@ -6,6 +6,8 @@
  * arbitrary column) and the dashboard form.
  */
 export const TEXT_KEYS = [
+  'cv_url',
+  'cv_label',
   'site_title',
   'meta_description',
   'og_image_url',

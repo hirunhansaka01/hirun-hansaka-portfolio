@@ -274,10 +274,14 @@ export async function logActivity(
   action: string,
   entityType?: string | null,
   entityId?: string | null,
-  actor = 'admin'
+  actor?: string
 ) {
   if (!hasSupabaseEnv()) return;
   try {
+    if (!actor) {
+      const { getSession } = await import('./auth');
+      actor = (await getSession())?.email || 'system';
+    }
     await supabaseAdmin()
       .from('activity_logs')
       .insert({ action, entity_type: entityType ?? null, entity_id: entityId ?? null, actor });

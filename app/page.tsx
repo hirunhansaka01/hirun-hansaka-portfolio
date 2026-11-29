@@ -1,3 +1,6 @@
+import { getSession } from '../lib/auth';
+import { supabaseAdmin } from '../lib/supabase';
+import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import ThemeProvider from '../components/site/ThemeProvider';
 import SiteHeader from '../components/site/SiteHeader';
@@ -32,13 +35,22 @@ function heroRoles(roleLine?: string | null): string[] {
   return parts.length > 1 ? parts : [raw.replace(/\.$/, '')];
 }
 
-export default async function HomePage() {
-  const { settings, projects, projectImages, skills, services, socials } =
-    await getPublicSiteData();
+export default async function HomePage({ searchParams }: { searchParams: Promise<{preview?: string}> }) {
+  const data = await getPublicSiteData();
+  let settings = data.settings;
+  const { projects, projectImages, skills, services, socials } = data;
+  const query = await searchParams;
+  if (query.preview === 'settings') {
+    const session = await getSession();
+    if (!session) notFound();
+    const {data: draft} = await supabaseAdmin().from('content_drafts').select('payload').eq('id', `settings:${session.sub}`).maybeSingle();
+    if (draft) settings = {...settings, ...draft.payload};
+  }
 
   return (
     <ThemeProvider defaultTheme={settings.default_theme} tokens={settings.theme}>
       <HeroParallax />
+      {query.preview === 'settings' && <div className="preview-banner">Private draft preview — not published. <a href="/admin/history">Back to publishing</a></div>}
 
       <a className="skip-link" href="#work">
         Skip to work
@@ -165,6 +177,9 @@ export default async function HomePage() {
                 <p className="lede" style={{ marginTop: '1.25rem' }}>
                   {settings.about_body}
                 </p>
+                {settings.cv_url ? <a className="link-arrow" href={query.preview === 'settings' ? settings.cv_url : '/api/cv'} target="_blank" rel="noopener noreferrer" download>
+                  {settings.cv_label || 'Download CV'} ↗
+                </a> : null}
                 {settings.about_bio_long ? (
                   <p className="body-muted" style={{ maxWidth: '46ch' }}>
                     {settings.about_bio_long}
@@ -313,7 +328,7 @@ export default async function HomePage() {
                   {settings.contact_cta_label || 'Start a project'}
                 </span>
                 <div style={{ marginTop: '1.25rem' }}>
-                  <ContactForm />
+                  <ContactForm services={services.map(s=>s.title)} />
                 </div>
               </div>
             </Reveal>

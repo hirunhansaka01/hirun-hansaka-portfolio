@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { adminMutate } from './api';
 import Uploader from './Uploader';
+import ProjectModal from '../site/ProjectModal';
 import type { Project, ProjectImage } from '../../lib/types';
 
 function slugify(value: string) {
@@ -38,13 +39,19 @@ export default function ProjectForm({
     process: project?.process ?? '',
     technologies: project?.technologies.join(', ') ?? '',
     cover_image_url: project?.cover_image_url ?? '',
+    cover_alt: project?.cover_alt ?? '',
+    project_role: project?.project_role ?? '',
+    brief: project?.brief ?? '',
+    outcome: project?.outcome ?? '',
     live_url: project?.live_url ?? '',
     github_url: project?.github_url ?? '',
-    status: project?.status ?? 'published',
+    status: project?.status ?? 'draft',
     sort_order: String(project?.sort_order ?? 0),
     featured: project?.featured ?? false,
   });
   const [gallery, setGallery] = useState<string[]>(images.map((i) => i.image_url));
+  const [preview, setPreview] = useState(false);
+  const [captions, setCaptions] = useState<string[]>(images.map(i=>i.caption || ''));
   const [galleryInput, setGalleryInput] = useState('');
 
   const set = (key: keyof typeof form, value: string | boolean) =>
@@ -59,6 +66,7 @@ export default function ProjectForm({
       ...form,
       id: project?.id,
       gallery,
+      gallery_captions: captions,
       slug: form.slug || slugify(form.title),
     });
 
@@ -76,6 +84,13 @@ export default function ProjectForm({
 
   return (
     <form onSubmit={onSubmit} className="a-form">
+      <div className="a-notice">Drafts stay private. Before publishing, add a summary, cover image and descriptive alt text. Case-study sections are optional: use only real details.</div>
+      {(!form.short_description || !form.cover_image_url || !form.cover_alt || gallery.some((_,i)=>!captions[i])) && <div className="a-notice" role="status">
+        Before publishing: {[!form.short_description && 'add a summary', !form.cover_image_url && 'add a cover', !form.cover_alt && 'describe the cover', gallery.some((_,i)=>!captions[i]) && 'consider captions for every gallery image'].filter(Boolean).join(' · ')}.
+      </div>}
+      <button type="button" className="a-btn" onClick={()=>setPreview(true)}>Preview unsaved project</button>
+      {preview && <ProjectModal list={[{project:{...project,...form,id:project?.id || 'preview',slug:form.slug || slugify(form.title),title:form.title || 'Untitled project',categories:form.categories.split(',').map(s=>s.trim()).filter(Boolean),technologies:form.technologies.split(',').map(s=>s.trim()).filter(Boolean),status:form.status as 'draft'|'published',sort_order:Number(form.sort_order),created_at:project?.created_at || '',updated_at:project?.updated_at || ''},images:gallery.map((url,i)=>({id:String(i),project_id:project?.id || '',image_url:url,caption:captions[i] || null,sort_order:i}))}]} index={0} onIndex={()=>{}} onClose={()=>setPreview(false)} />}
+
       {notice ? (
         <div className={`a-notice ${notice.ok ? 'a-notice--ok' : 'a-notice--err'}`} role="status">
           {notice.message}
@@ -186,6 +201,8 @@ export default function ProjectForm({
           <h2>Media</h2>
         </div>
         <div className="a-panel-body a-form">
+          <div className="a-field"><label htmlFor="cover_alt">Cover image description (alt text) *</label><input id="cover_alt" value={form.cover_alt} onChange={e=>set('cover_alt',e.target.value)} /><span className="hint">Describe the artwork, not just “image”. Recommended cover: 1920 × 1080.</span></div>
+          {([['project_role','Your role'],['brief','Brief / audience'],['outcome','Outcome (only verified facts)']] as const).map(([key,label])=><div className="a-field" key={key}><label htmlFor={key}>{label}</label><textarea id={key} value={form[key]} onChange={e=>set(key,e.target.value)} /></div>)}
           <div className="a-field">
             <label htmlFor="cover_image_url">Cover image URL — recommended 1920 × 1080 (16:9)</label>
             <input
@@ -258,10 +275,17 @@ export default function ProjectForm({
                     }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt="" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover' }} />
+                    <img src={url} alt={captions[i] || "Gallery preview"} style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover' }} />
+                    <label style={{display:'block',padding:6}}>Caption / alt text
+                      <input aria-label={`Caption for image ${i+1}`} value={captions[i] || ''} onChange={e=>setCaptions(c=>{const n=[...c];n[i]=e.target.value;return n;})} />
+                    </label>
+                    <div style={{display:'flex',gap:4,padding:6}}>{([-1,1] as const).map(dir=><button type="button" className="a-btn a-btn--sm" key={dir} disabled={i+dir<0 || i+dir>=gallery.length} onClick={()=>{
+                      const next=[...gallery];[next[i],next[i+dir]]=[next[i+dir],next[i]];setGallery(next);
+                      const caps=gallery.map((_,j)=>captions[j] || '');[caps[i],caps[i+dir]]=[caps[i+dir],caps[i]];setCaptions(caps);
+                    }}>{dir<0?'Earlier':'Later'}</button>)}</div>
                     <button
                       type="button"
-                      onClick={() => setGallery((g) => g.filter((_, idx) => idx !== i))}
+                      onClick={() => {setGallery(g=>g.filter((_,idx)=>idx!==i));setCaptions(c=>c.filter((_,idx)=>idx!==i));}}
                       style={{
                         position: 'absolute',
                         top: 2,

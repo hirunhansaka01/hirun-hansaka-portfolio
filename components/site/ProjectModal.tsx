@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import ProjectGallery from './ProjectGallery';
 import type { Project, ProjectImage } from '../../lib/types';
 
 type Entry = { project: Project; images: ProjectImage[] };
@@ -32,6 +33,7 @@ export default function ProjectModal({ list, index, onIndex, onClose }: ModalPro
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('.gallery-lightbox[open]')) return;
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight' && list.length > 1) onIndex((index + 1) % list.length);
       if (e.key === 'ArrowLeft' && list.length > 1) onIndex((index - 1 + list.length) % list.length);
@@ -61,7 +63,7 @@ export default function ProjectModal({ list, index, onIndex, onClose }: ModalPro
         {project.cover_image_url ? (
           <div className="modal-cover">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={project.cover_image_url} alt={`${project.title} cover`} />
+            <img src={project.cover_image_url} alt={project.cover_alt || `${project.title} cover`} />
           </div>
         ) : null}
 
@@ -101,6 +103,7 @@ export default function ProjectModal({ list, index, onIndex, onClose }: ModalPro
             </div>
           ) : null}
 
+          {([['Your role',project.project_role],['The brief',project.brief],['Outcome',project.outcome]] as const).map(([label,value])=>value ? <div className="modal-prose" key={label}><span className="eyebrow eyebrow--muted">{label}</span><p style={{whiteSpace:'pre-line'}}>{value}</p></div> : null)}
           {project.challenges ? (
             <div className="modal-prose">
               <span className="eyebrow eyebrow--muted">Challenges</span>
@@ -118,12 +121,7 @@ export default function ProjectModal({ list, index, onIndex, onClose }: ModalPro
           {images.length ? (
             <div>
               <span className="eyebrow eyebrow--muted">Gallery</span>
-              <div className="modal-gallery" style={{ marginTop: '0.75rem' }}>
-                {images.map((img) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={img.id} src={img.image_url} alt={img.caption || `${project.title} detail`} loading="lazy" />
-                ))}
-              </div>
+              <ProjectGallery images={images} title={project.title} />
             </div>
           ) : null}
 

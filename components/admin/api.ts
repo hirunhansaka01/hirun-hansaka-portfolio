@@ -18,6 +18,7 @@ export async function adminMutate(
   if (!res.ok) {
     return { ok: false, message: data.error || 'Request failed.' };
   }
+  window.dispatchEvent(new Event('hh:admin-saved'));
   return { ok: true, message: data.message || '', ...data };
 }
 

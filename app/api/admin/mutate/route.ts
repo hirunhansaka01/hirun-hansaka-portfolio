@@ -1,3 +1,6 @@
+import { saveSettingsDraft, restoreRevision, publishListRestore } from '../../../../lib/publishing';
+import { supabaseAdmin } from '../../../../lib/supabase';
+import { logActivity } from '../../../../lib/queries';
 import { accountOp } from '../../../../lib/account-ops';
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
@@ -48,6 +51,36 @@ export async function POST(req: Request) {
 
   try {
     switch (op) {
+      case 'publishListRestore':
+        await publishListRestore(String(p.id || ''));
+        refresh('/admin/history');
+        refresh('/admin/content');
+        return NextResponse.json({ok:true,message:'Restored content published.'});
+      case 'saveSettingsDraft':
+        await saveSettingsDraft(p);
+        return NextResponse.json({ok:true,message:'Private preview saved. Public content is unchanged.'});
+      case 'publishSettingsDraft': {
+        const sb = supabaseAdmin();
+        const id = `settings:${session.sub}`;
+        const {data} = await sb.from('content_drafts').select('payload').eq('id',id).single();
+        if(!data) throw new Error('No settings draft to publish.');
+        await saveSettingsOp(data.payload);
+        await sb.from('content_drafts').delete().eq('id',id);
+        refresh('/admin/history');
+        return NextResponse.json({ok:true,message:'Settings draft published.'});
+      }
+      case 'restoreRevision':
+        await restoreRevision(String(p.id || ''));
+        refresh('/admin/history');
+        return NextResponse.json({ok:true,message:'Restored safely: settings are in private preview, projects in a draft copy, and list entries in pending restores.'});
+      case 'setEnquiryStage': {
+        if(!['new','discussing','in_progress','closed'].includes(String(p.stage))) throw new Error('Invalid enquiry stage.');
+        const {error} = await supabaseAdmin().from('contact_messages').update({enquiry_stage:p.stage}).eq('id',String(p.id));
+        if(error) throw error;
+        await logActivity('Updated enquiry stage','contact_message',String(p.id),session.email);
+        refresh('/admin/messages');
+        return NextResponse.json({ok:true});
+      }
       case 'updateAccount':
       case 'createUser':
       case 'deleteUser':
@@ -69,6 +102,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ ok: true });
       case 'moveProject':
         await moveProjectOp(String(p.id ?? ''), String(p.dir ?? 'up'));
+        await logActivity('Reordered project','project',String(p.id),session.email);
         refresh('/admin/projects');
         return NextResponse.json({ ok: true });
       case 'duplicateProject':
@@ -101,10 +135,12 @@ export async function POST(req: Request) {
         return NextResponse.json({ ok: true, message: 'Settings saved.' });
       case 'addContent':
         await addContentOp(String(p.kind ?? ''), (p.data as Record<string, unknown>) ?? {});
+        await logActivity('Added content', String(p.kind), null, session.email);
         refresh('/admin/content');
         return NextResponse.json({ ok: true, message: 'Added.' });
       case 'deleteContent':
         await deleteContentOp(String(p.kind ?? ''), String(p.id ?? ''));
+        await logActivity('Deleted content', String(p.kind), String(p.id), session.email);
         refresh('/admin/content');
         return NextResponse.json({ ok: true, message: 'Removed.' });
       default:

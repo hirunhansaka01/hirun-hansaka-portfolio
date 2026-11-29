@@ -104,6 +104,14 @@ export default async function MessagesPage({
                     {m.message}
                   </p>
 
+                  <dl style={{fontSize:'.8rem',display:'grid',gap:4}}>
+                    {m.service && <div><dt>Service</dt><dd>{m.service}</dd></div>}
+                    {m.timeline && <div><dt>Timeline</dt><dd>{m.timeline}</dd></div>}
+                    {m.budget && <div><dt>Budget</dt><dd>{m.budget}</dd></div>}
+                  </dl>
+                  <div className="a-actions" style={{marginBottom:12}}><span>Stage: {m.enquiry_stage || 'new'}</span>
+                    {['new','discussing','in_progress','closed'].filter(s=>s!==m.enquiry_stage).map(stage=><RowAction key={stage} op="setEnquiryStage" payload={{id:m.id,stage}} label={stage.replace('_',' ')} />)}
+                  </div>
                   <ReplyComposer
                     messageId={m.id}
                     to={m.email}

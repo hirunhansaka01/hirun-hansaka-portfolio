@@ -492,3 +492,47 @@ The baseline CSP allows inline script/style for Next hydration, theme boot and
 existing inline styles; it is NOT a strict nonce-based CSP and does not eliminate
 XSS risk. Browser verification of public/admin workflows remains required.
 Canonical sitemap, robots and email links use `lib/site-url.ts`.
+
+## Portfolio publishing tools
+
+- **CV / capability sheet:** Content → About → upload a PDF, set the download
+  label, then publish. Leave the PDF URL blank to hide the About link. Uploaded
+  PDFs download through `/api/cv`; external HTTPS PDF URLs open at their source.
+  Files in the media bucket are public, so remove private details before upload.
+- **Project editing:** new projects default to draft. Use **Preview unsaved
+  project** to inspect the modal before saving. Add your role, the brief and
+  verified outcomes; empty sections are omitted. Publishing requires a summary,
+  cover and alt text. Gallery captions can be edited and images moved earlier or
+  later. Public galleries support a full-screen dialog, keyboard arrows, swipe,
+  captions and zoom. No video-upload feature is included in this update.
+- **Settings preview:** **Save private preview** stores a per-account draft and
+  leaves the public site unchanged. **Open saved preview** shows it on the actual
+  homepage, with a private-preview banner. Anonymous visitors cannot access it.
+  Publish a saved preview from History & audit, or publish current form values
+  using **Publish changes**. A preview may open in a separate tab; if the browser
+  blocks it, use the Open saved preview link.
+- **History & audit:** settings and project snapshots are captured before updates
+  (and project deletion). Restore settings into your private draft. Restore a
+  project as a separate draft copy so the live version is not overwritten. The
+  history view shows the latest 50 snapshots and latest 100 activity entries;
+  older entries are retained. Skill/service/social updates and deletions also
+  create revisions; these restore to a pending entry for review before publishing. Account and content operations record the acting email; passwords
+  and secrets are never included in audit entries.
+- **Structured enquiries:** contact form service choices follow the Services
+  content. Timeline and budget are optional. Inbox displays these fields and
+  lets you move enquiries through New, Discussing, In progress and Closed while
+  preserving the existing email-reply thread and read/archive status.
+- **Unsaved edits:** warnings cover reload/tab close and clicked navigation links.
+  Browser back/forward gestures are not guaranteed to be intercepted. A successful
+  save clears the submitted form's warning.
+- **Upload checks:** authenticated uploads are capped at 6 MB. Raster images are
+  checked for MIME/format agreement and metadata limits of 40 megapixels and
+  12000px per side. PDF header/end markers are checked. Newly uploaded SVGs are
+  rejected; existing SVG cover assets remain usable. These checks are not an
+  antivirus scan, PDF sanitisation service or image recompression pipeline.
+- **Authentication:** the current owner/editor login is retained. Managed-auth
+  migration and 2FA are deferred, as selected.
+
+For a fresh database, apply `sql/publishing-upgrade.sql` after the main schema.
+The upgrade has been applied to the existing portfolio database. These tests do
+not replace browser/accessibility testing or a comprehensive security review.

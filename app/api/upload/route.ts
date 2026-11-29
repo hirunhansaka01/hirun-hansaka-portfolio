@@ -1,3 +1,5 @@
+import sharp from 'sharp';
+import { randomUUID } from 'crypto';
 import { NextResponse } from 'next/server';
 import { getSession } from '../../../lib/auth';
 import { supabaseAdmin, hasSupabaseEnv } from '../../../lib/supabase';
@@ -7,7 +9,7 @@ import { supabaseAdmin, hasSupabaseEnv } from '../../../lib/supabase';
  * Returns a public URL that can be pasted into any image field.
  */
 const MAX_BYTES = 6 * 1024 * 1024; // 6 MB
-const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'image/svg+xml'];
+const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'application/pdf'];
 
 export async function POST(req: Request) {
   const session = await getSession();
@@ -35,14 +37,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'File is larger than 6 MB.' }, { status: 413 });
   }
 
-  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const path = `${new Date().getFullYear()}/${Date.now().toString(36)}-${Math.random()
-    .toString(36)
-    .slice(2, 8)}.${ext}`;
 
   try {
     const sb = supabaseAdmin();
     const buffer = Buffer.from(await file.arrayBuffer());
+    let ext: string;
+    let dimensions = {};
+    if (file.type === 'application/pdf') {
+      if (buffer.subarray(0, 5).toString() !== '%PDF-' || !buffer.subarray(-2048).includes(Buffer.from('%%EOF'))) {
+        return NextResponse.json({ error: 'This is not a valid PDF file.' }, { status: 415 });
+      }
+      ext = 'pdf';
+    } else {
+      try {
+        const meta = await sharp(buffer, { limitInputPixels: 40000000 }).metadata();
+        const mime: Record<string, string> = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', heif: 'image/avif' };
+        if (!meta.format || mime[meta.format] !== file.type || !meta.width || !meta.height || meta.width > 12000 || meta.height > 12000) throw new Error('Invalid image');
+        ext = meta.format === 'heif' ? 'avif' : meta.format;
+        dimensions = { width: meta.width, height: meta.height };
+      } catch {
+        return NextResponse.json({ error: 'Invalid image, MIME mismatch, or image exceeds 40 megapixels / 12000px per side. Use JPEG, PNG, WebP, GIF or AVIF.' }, { status: 415 });
+      }
+    }
+    const path = `${new Date().getFullYear()}/${randomUUID()}.${ext}`;
     const { error } = await sb.storage.from('media').upload(path, buffer, {
       contentType: file.type,
       cacheControl: '31536000',
@@ -51,7 +68,7 @@ export async function POST(req: Request) {
     if (error) throw error;
 
     const { data } = sb.storage.from('media').getPublicUrl(path);
-    return NextResponse.json({ url: data.publicUrl, path });
+    return NextResponse.json({ url: data.publicUrl, path, ...dimensions });
   } catch (err) {
     console.error('[upload]', err);
     return NextResponse.json(

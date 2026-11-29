@@ -9,9 +9,11 @@ import { useRef, useState } from 'react';
 export default function Uploader({
   onUploaded,
   label = 'Upload image',
+  kind = 'image',
 }: {
   onUploaded: (url: string) => void;
   label?: string;
+  kind?: 'image' | 'pdf';
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
@@ -19,6 +21,8 @@ export default function Uploader({
 
   async function handle(file: File | undefined) {
     if (!file) return;
+    if (file.size > 6 * 1024 * 1024) { setError('Maximum file size is 6 MB.'); return; }
+    if (kind === 'pdf' ? file.type !== 'application/pdf' : !['image/jpeg','image/png','image/webp','image/avif','image/gif'].includes(file.type)) { setError(kind === 'pdf' ? 'Choose a PDF file.' : 'Choose JPEG, PNG, WebP, AVIF or GIF.'); return; }
     setBusy(true);
     setError('');
     try {
@@ -53,12 +57,12 @@ export default function Uploader({
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept={kind === 'pdf' ? 'application/pdf,.pdf' : 'image/jpeg,image/png,image/webp,image/avif,image/gif'}
           hidden
           onChange={(e) => handle(e.target.files?.[0])}
         />
         <span className="hint" style={{ fontSize: '0.6875rem', color: 'var(--a-muted)' }}>
-          JPEG · PNG · WebP · SVG · max 6 MB
+          {kind === 'pdf' ? 'PDF · max 6 MB' : 'JPEG · PNG · WebP · AVIF · GIF · max 6 MB'}
         </span>
       </div>
       {error ? <span style={{ fontSize: '0.6875rem', color: 'var(--a-err)' }}>{error}</span> : null}

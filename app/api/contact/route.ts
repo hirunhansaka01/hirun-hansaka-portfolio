@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   if (honeypot) return NextResponse.json({ ok: true }); // silently drop bots
 
   const errors: Record<string, string> = {};
-  if (name.length < 2) errors.name = 'Please tell me your name.';
+  if (name.length < 2 || name.length > 120) errors.name = 'Please tell me your name.';
   if (!EMAIL_RE.test(email)) errors.email = 'That email address looks incomplete.';
   if (message.length < 10) errors.message = 'A few more words, please (10+ characters).';
   if (message.length > 5000) errors.message = 'That message is a little too long.';
@@ -59,7 +59,10 @@ export async function POST(req: Request) {
     const { error } = await supabaseAdmin().from('contact_messages').insert({
       name,
       email,
-      subject: subject || null,
+      service: String(body.service || '').trim().slice(0,120) || null,
+      timeline: String(body.timeline || '').trim().slice(0,120) || null,
+      budget: String(body.budget || '').trim().slice(0,120) || null,
+      subject: subject.slice(0,200) || null,
       message,
       status: 'unread',
     });

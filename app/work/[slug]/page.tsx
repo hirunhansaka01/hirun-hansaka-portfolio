@@ -1,3 +1,4 @@
+import ProjectGallery from '../../../components/site/ProjectGallery';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -134,6 +135,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </div>
 
             <div>
+              {([['Your role',project.project_role],['The brief',project.brief],['Outcome',project.outcome]] as const).map(([label,value])=>value ? <div key={label}><span className="eyebrow eyebrow--muted">{label}</span><p style={{whiteSpace:'pre-line'}}>{value}</p></div> : null)}
               {project.intro ? (
                 <div style={{ marginBottom: '2rem' }}>
                   <span className="eyebrow eyebrow--muted">Introduction</span>
@@ -166,10 +168,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <section className="shell section">
             <span className="eyebrow eyebrow--muted">Gallery</span>
             <div className="modal-gallery" style={{ marginTop: '1.25rem', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
-              {images.map((img) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={img.id} src={img.image_url} alt={img.caption || `${project.title} detail`} loading="lazy" />
-              ))}
+              <ProjectGallery images={images} title={project.title} />
             </div>
           </section>
         ) : null}

@@ -1,3 +1,4 @@
+import { logActivity } from './queries';
 import { requireSession, verifyPassword, hashPassword, createSession } from './auth';
 import { supabaseAdmin } from './supabase';
 
@@ -25,6 +26,7 @@ export async function accountOp(op: string, p: Record<string, unknown>) {
     }
     const { error } = await sb.from('admin_users').update(update).eq('id', me.id);
     if (error) throw new Error(error.code === '23505' ? 'That email is already in use.' : 'Could not update account.');
+    await logActivity('Updated account profile or password', 'admin_user', me.id, session.email);
     await createSession({ id: me.id, email: update.email, name: update.name });
     return;
   }
@@ -34,10 +36,12 @@ export async function accountOp(op: string, p: Record<string, unknown>) {
     if (!name) throw new Error('A name is required.');
     const { error } = await sb.from('admin_users').insert({name, email: email(p.email), password_hash: hashPassword(password(p.password)), role: 'editor'});
     if (error) throw new Error(error.code === '23505' ? 'That email is already in use.' : 'Could not create account.');
+    await logActivity('Created editor account', 'admin_user', null, session.email);
   } else if (op === 'deleteUser') {
     if (p.id === me.id) throw new Error('You cannot delete your own account.');
     // Owners cannot be removed through this endpoint, preventing owner lockout.
     const { data, error } = await sb.from('admin_users').delete().eq('id', String(p.id)).eq('role','editor').select('id');
     if (error || !data?.length) throw new Error('Only editor accounts can be removed.');
+    await logActivity('Removed editor account', 'admin_user', String(p.id), session.email);
   } else throw new Error('Unknown account operation.');
 }

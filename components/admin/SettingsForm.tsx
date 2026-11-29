@@ -102,7 +102,9 @@ export default function SettingsForm({
       payload[key] = value;
     }
 
-    const result = await adminMutate('saveSettings', payload);
+    const action = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value');
+    const result = await adminMutate(action === 'preview' ? 'saveSettingsDraft' : 'saveSettings', payload);
+    if (result.ok && action === 'preview') window.open('/?preview=settings', '_blank', 'noopener');
     setPending(false);
     setState({ ok: result.ok, message: result.message || (result.ok ? 'Settings saved.' : 'Could not save.') });
   }
@@ -220,6 +222,13 @@ export default function SettingsForm({
           {has('about') && (
             <>
               <div className="a-section-label">About</div>
+              <Field name="cv_url" label="CV / capability sheet PDF URL" defaultValue={settings.cv_url} hint="Leave empty to hide the download link. Uploads are public: remove any private details before uploading." />
+              <Field name="cv_label" label="Download link label" defaultValue={settings.cv_label || 'Download CV'} />
+              <Uploader kind="pdf" label="Upload PDF" onUploaded={url => {
+                const input = document.getElementById('cv_url') as HTMLInputElement | null;
+                if (input) { input.value = url; input.dispatchEvent(new Event('input', { bubbles: true })); }
+              }} />
+
               <div className="a-grid-2">
                 <Field name="about_label" label="About label" defaultValue={settings.about_label} />
                 <Field name="about_heading" label="About heading" defaultValue={settings.about_heading} />
@@ -340,8 +349,10 @@ export default function SettingsForm({
           )}
 
           <div className="a-actions" style={{ marginTop: '0.5rem' }}>
+            <a className="a-btn" href="/?preview=settings" target="_blank" rel="noopener noreferrer">Open saved preview</a>
+            <button type="submit" value="preview" className="a-btn" disabled={pending}>Save private preview</button>
             <button type="submit" className="a-btn a-btn--primary" disabled={pending}>
-              {pending ? 'Saving…' : 'Save changes'}
+              {pending ? 'Saving…' : 'Publish changes'}
             </button>
           </div>
         </div>

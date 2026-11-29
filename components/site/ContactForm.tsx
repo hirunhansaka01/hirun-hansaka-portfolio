@@ -4,13 +4,13 @@ import { useState } from 'react';
 
 type Errors = Record<string, string>;
 
-export default function ContactForm() {
-  const [values, setValues] = useState({ name: '', email: '', subject: '', message: '', website: '' });
+export default function ContactForm({ services = [] }: { services?: string[] }) {
+  const [values, setValues] = useState({ name: '', email: '', subject: '', service: '', timeline: '', budget: '', message: '', website: '' });
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [notice, setNotice] = useState('');
 
-  const set = (k: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const set = (k: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setValues((v) => ({ ...v, [k]: e.target.value }));
 
   function validate() {
@@ -46,7 +46,7 @@ export default function ContactForm() {
       }
       setState('sent');
       setNotice('Message received. I will get back to you soon.');
-      setValues({ name: '', email: '', subject: '', message: '', website: '' });
+      setValues({ name: '', email: '', subject: '', service: '', timeline: '', budget: '', message: '', website: '' });
     } catch {
       setState('error');
       setNotice('Network error. Please try again.');
@@ -54,7 +54,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form className="form-grid" onSubmit={onSubmit} noValidate>
+    <form method="post" action="/api/contact" className="form-grid" onSubmit={onSubmit} noValidate>
       <div className="field" data-invalid={Boolean(errors.name)}>
         <label htmlFor="cf-name">Name</label>
         <input id="cf-name" name="name" value={values.name} onChange={set('name')} autoComplete="name" required />
@@ -67,6 +67,16 @@ export default function ContactForm() {
         {errors.email ? <span className="field-error">{errors.email}</span> : null}
       </div>
 
+      <div className="field"><label htmlFor="cf-service">Service needed (optional)</label>
+        <select id="cf-service" name="service" value={values.service} onChange={set('service')}>
+          <option value="">Choose a service</option>{Array.from(new Set([...services,'Other'])).map(v=><option key={v}>{v}</option>)}
+        </select></div>
+      <div className="field"><label htmlFor="cf-timeline">Timeline (optional)</label>
+        <select id="cf-timeline" name="timeline" value={values.timeline} onChange={set('timeline')}>
+          <option value="">Choose a timeline</option>{['Within a month','1–3 months','Flexible'].map(v=><option key={v}>{v}</option>)}
+        </select></div>
+      <div className="field span-2"><label htmlFor="cf-budget">Budget and currency (optional)</label>
+        <input id="cf-budget" name="budget" value={values.budget} maxLength={120} onChange={set('budget')} placeholder="Your expected range, if known" /></div>
       <div className="field span-2">
         <label htmlFor="cf-subject">Subject</label>
         <input id="cf-subject" name="subject" value={values.subject} onChange={set('subject')} />

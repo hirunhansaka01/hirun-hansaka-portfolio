@@ -1,3 +1,4 @@
+import { webUrl } from './content-validation';
 import { supabaseAdmin } from './supabase';
 import { requireSession } from './auth';
 import { logActivity } from './queries';
@@ -49,19 +50,25 @@ export async function saveProjectOp(input: Record<string, unknown>) {
     categories: toArray(input.categories),
     short_description: text(input.short_description) || null,
     intro: text(input.intro) || null,
+    cover_alt: text(input.cover_alt) || null,
+    project_role: text(input.project_role) || null,
+    brief: text(input.brief) || null,
+    outcome: text(input.outcome) || null,
     challenges: text(input.challenges) || null,
     process: text(input.process) || null,
     technologies: toArray(input.technologies),
     year: text(input.year) || null,
-    cover_image_url: text(input.cover_image_url) || null,
-    live_url: text(input.live_url) || null,
-    github_url: text(input.github_url) || null,
+    cover_image_url: webUrl(input.cover_image_url, 'Cover image'),
+    live_url: webUrl(input.live_url, 'Live link'),
+    github_url: webUrl(input.github_url, 'Source link'),
     status: (input.status === 'draft' ? 'draft' : 'published') as 'draft' | 'published',
     featured: Boolean(input.featured),
     sort_order: Number(input.sort_order ?? 0) || 0,
     updated_at: new Date().toISOString(),
   };
 
+  if (Array.isArray(input.gallery)) for (const url of input.gallery) webUrl(url, 'Gallery image');
+  if (payload.status === 'published' && (!payload.short_description || !payload.cover_image_url || !payload.cover_alt)) throw new Error('Published projects need a summary, cover image and cover alt text.');
   const sb = supabaseAdmin();
   let projectId = id;
 
@@ -76,11 +83,13 @@ export async function saveProjectOp(input: Record<string, unknown>) {
 
   if (Array.isArray(input.gallery)) {
     const urls = toArray(input.gallery);
-    await sb.from('project_images').delete().eq('project_id', projectId);
+    const {error: deleteError} = await sb.from('project_images').delete().eq('project_id', projectId);
+    if (deleteError) throw deleteError;
     if (urls.length) {
-      await sb.from('project_images').insert(
-        urls.map((url, i) => ({ project_id: projectId, image_url: url, caption: null, sort_order: i }))
+      const {error: galleryError} = await sb.from('project_images').insert(
+        urls.map((url, i) => ({ project_id: projectId, image_url: webUrl(url, 'Gallery image'), caption: Array.isArray(input.gallery_captions) ? String(input.gallery_captions[i] || '').slice(0, 500) || null : null, sort_order: i }))
       );
+      if (galleryError) throw galleryError;
     }
   }
 
@@ -99,6 +108,11 @@ export async function deleteProjectOp(id: string) {
 export async function toggleProjectOp(id: string, next: string) {
   await requireSession();
   const status = next === 'draft' ? 'draft' : 'published';
+  if (status === 'published') {
+    const {data} = await supabaseAdmin().from('projects').select('short_description,cover_image_url,cover_alt').eq('id',id).single();
+    if(!data?.short_description || !data.cover_image_url || !data.cover_alt) throw new Error('Add a summary, cover and alt text in the project editor before publishing.');
+  }
+
   await supabaseAdmin()
     .from('projects')
     .update({ status, updated_at: new Date().toISOString() })
@@ -193,9 +207,23 @@ export async function saveSettingsOp(input: Record<string, unknown>) {
   }
   if ('theme' in input) {
     const theme = input.theme;
-    update.theme = typeof theme === 'object' && theme ? theme : {};
+    if (!theme || typeof theme !== 'object') throw new Error('Invalid theme settings.');
+    const cleaned: Record<string, Record<string,string>> = {};
+    for (const mode of ['dark','light']) {
+      const group = (theme as Record<string,unknown>)[mode];
+      if (!group || typeof group !== 'object') continue;
+      cleaned[mode] = {};
+      for (const [key,value] of Object.entries(group)) {
+        if (!['bg','bgElevated','fg','fgMuted','line','accent','accentFg','card'].includes(key) || typeof value !== 'string' || !/^#[0-9a-f]{6}$/i.test(value)) throw new Error('Theme colours must be six-digit hex values.');
+        cleaned[mode][key] = value;
+      }
+    }
+    update.theme = cleaned;
   }
 
+  for (const key of ['cv_url', 'profile_image_url', 'og_image_url']) {
+    if (key in update) update[key] = webUrl(update[key], key);
+  }
   const sb = supabaseAdmin();
   const { data: existing } = await sb.from('site_settings').select('id').eq('id', 1).maybeSingle();
   if (existing) {
