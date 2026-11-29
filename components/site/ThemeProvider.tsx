@@ -78,7 +78,7 @@ export default function ThemeProvider({
         try { localStorage.setItem('hh-theme', next); } catch { /* Theme still works if storage is unavailable. */ }
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
       };
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { commit(); return; }
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       busy.current = true;
       root.dataset.themeTransition = 'running';
       type Transition = { ready: Promise<void>; finished: Promise<void> };
@@ -90,8 +90,8 @@ export default function ThemeProvider({
           const finished = transition.finished.catch(() => {});
           await transition.ready;
           await root.animate(
-            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-            { duration: 850, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)' }
+            reduced ? { opacity: [0, 1] } : { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+            { duration: reduced ? 250 : 850, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)' }
           ).finished;
           await finished;
         } else if (overlayRef.current) {
@@ -99,9 +99,10 @@ export default function ThemeProvider({
           const overlay = overlayRef.current;
           overlay.style.background = background;
           overlay.style.opacity = '1';
+          if (reduced) overlay.style.clipPath = 'none';
           await overlay.animate(
-            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-            { duration: 550, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' }
+            reduced ? { opacity: [0, 1] } : { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+            { duration: reduced ? 200 : 550, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' }
           ).finished;
           commit();
           await overlay.animate({opacity:[1,0]}, {duration:250,fill:'forwards'}).finished;
@@ -115,6 +116,7 @@ export default function ThemeProvider({
         if (overlayRef.current) {
           overlayRef.current.getAnimations().forEach(a => a.cancel());
           overlayRef.current.style.opacity = '0';
+          overlayRef.current.style.removeProperty('clip-path');
         }
       }
     },

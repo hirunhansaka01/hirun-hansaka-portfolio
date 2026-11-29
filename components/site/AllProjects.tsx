@@ -83,13 +83,14 @@ export default function AllProjects({
               key={p.id}
               type="button"
               className="project-card card--half"
+              data-grow
               onClick={() => setIndex(i)}
               aria-label={`Open ${p.title}`}
             >
               <div className="project-thumb">
                 {p.cover_image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.cover_image_url} alt={`${p.title} preview`} loading="lazy" />
+                  <img src={p.cover_image_url} alt={p.cover_alt || `${p.title} preview`} loading="lazy" />
                 ) : (
                   <div className="thumb-fallback">{p.title}</div>
                 )}

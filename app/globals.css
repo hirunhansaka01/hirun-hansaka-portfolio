@@ -1157,7 +1157,7 @@ html[data-fx='on'] [data-scrub][data-in='true'] .scrub-word { opacity: 1; transf
 html[data-fx='on'] .hero-media .portrait-frame { will-change: transform; }
 
 /* Project cards rise in sequence, and lift on hover */
-html[data-fx='on'] .work-grid .project-card {
+html[data-fx='on'] .work-grid .project-card[data-grow] {
   opacity: 0;
   transform: translateY(28px);
   transition: opacity 760ms var(--ease-out), transform 760ms var(--ease-out),
