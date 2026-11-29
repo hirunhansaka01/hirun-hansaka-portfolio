@@ -1225,13 +1225,7 @@ html[data-fx='on'] .work-grid .project-card[data-grow='true'] {
   opacity: 0; clip-path: circle(0 at 50% 50%);
 }
 
-/* Reveal the actual new page snapshot, rather than interpolating its colours. */
-html[data-theme-transition='running']::view-transition-old(root),
-html[data-theme-transition='running']::view-transition-new(root) {
-  animation: none; mix-blend-mode: normal;
-}
-html[data-theme-transition='running']::view-transition-old(root) { z-index: 1; }
-html[data-theme-transition='running']::view-transition-new(root) { z-index: 2; }
+/* Theme tokens change underneath the opaque animated circle. */
 html[data-theme-transition='running'] *,
 html[data-theme-transition='running'] *::before,
 html[data-theme-transition='running'] *::after { transition: none !important; }
