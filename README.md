@@ -29,22 +29,31 @@ Everything below is real, running code — not a prototype:
 | Message inbox: unread/read/archived, delete, reply-by-email | ✅ implemented |
 | SEO: metadata, Open Graph, sitemap, robots, semantic HTML, image lazy-loading | ✅ implemented |
 
-### What is *not* built (by design)
+### Implemented features and remaining limitations
 
-- **No email is sent** when the contact form is submitted — messages are stored in the database and read
-  in the dashboard. To add email, wire a transactional provider into `app/api/contact/route.ts`.
-- **No multi-user permissions.** There is one owner account. `admin_users.role` exists for future use.
-- **No image cropping/optimisation pipeline.** Uploads are stored as-is in the `media` bucket.
-  (The cover art in `public/covers/` is hand-authored SVG, so it stays sharp and tiny.)
-- The original design brief asked for a Figma-type UI prototype document; this repository is the
-  production implementation of that design instead.
+- **Contact inbox and email replies:** contact-form submissions are stored in
+  `contact_messages` and read in the dashboard. Admins can reply through Google
+  SMTP; reply threads and send status are saved. **Submitting the contact form
+  does not currently send an owner notification or an automatic acknowledgement.**
+- **Multiple accounts with owner/editor permissions:** owners can create and
+  remove editor accounts. Editors can manage portfolio content, settings and
+  messages, but cannot manage other accounts. Each user can update their own
+  name, login email and password with current-password confirmation. Password
+  changes invalidate other sessions; account deletion revokes server-side access.
+  This is a basic two-role model, not granular per-section permissions or 2FA.
+- **Image display versus processing:** project thumbnails display at 16:9
+  (recommended source size: 1920 × 1080) with centred CSS cropping. Opened project
+  images retain their original proportions. Uploads are stored as-is in the
+  `media` bucket; there is no server-side cropping/resizing/optimisation pipeline.
+- **Design deliverable:** the repository contains the website implementation,
+  not a separate editable UI prototype document.
 
 ---
 
 ## 2. Creative direction
 
-**Concept — THE DIGITAL CANVAS.** The site behaves like a designer's working surface: an animated
-geometric "canvas" object in the hero, a type-led editorial grid, mono-spaced metadata labels, and
+**Concept — THE DIGITAL CANVAS.** The site behaves like a designer's working surface: a compact
+portrait-led hero, an aligned project grid, mono-spaced metadata labels, and
 hard 1px rules instead of rounded card stacks.
 
 Deliberate anti-patterns avoided: no centred hero with two buttons, no three identical feature cards,
