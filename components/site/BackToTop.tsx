@@ -1,16 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useTheme } from './ThemeProvider';
-
-const ACCENT = '#FF6300';
 
 /**
  * Floating "go to top" control. Appears once the page has been scrolled past
  * ~60vh, and shows reading progress as a ring around the button.
  */
 export default function BackToTop() {
-  const { theme } = useTheme();
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -62,7 +58,7 @@ export default function BackToTop() {
           cy="24"
           r={R}
           fill="none"
-          stroke={ACCENT}
+          stroke="var(--accent)"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeDasharray={C}
@@ -73,7 +69,7 @@ export default function BackToTop() {
       <svg className="to-top-arrow" viewBox="0 0 16 16" aria-hidden="true">
         <path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" stroke="currentColor" strokeWidth="1.4" fill="none" />
       </svg>
-      <span className="sr-only">{theme === 'dark' ? 'Back to top' : 'Back to top'}</span>
+      <span className="sr-only">Back to top</span>
     </button>
   );
 }
