@@ -1659,8 +1659,8 @@ html[data-intro='skip'] .loader { display: none; }
 /* A non-moving colour fade remains visible for reduced-motion visitors.
    Explicit duration overrides the older global 0.01ms accessibility reset. */
 @keyframes name-letter-soft {
-  from { opacity: .25; color: #FF6300; }
-  45% { opacity: 1; color: #FF6300; }
+  from { opacity: .25; color: var(--accent); }
+  45% { opacity: 1; color: var(--accent); }
   to { opacity: 1; color: var(--fg, #fff); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1670,5 +1670,5 @@ html[data-intro='skip'] .loader { display: none; }
     animation-iteration-count: 1 !important;
     transform: none;
   }
-  .name-intro[data-playing='false'] .name-intro-letter { opacity: .25; color: #FF6300; }
+  .name-intro[data-playing='false'] .name-intro-letter { opacity: .25; color: var(--accent); }
 }

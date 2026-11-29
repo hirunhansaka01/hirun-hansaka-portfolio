@@ -1,3 +1,4 @@
+import { TokenStyle } from '../components/site/ThemeProvider';
 import { SITE_URL } from '../lib/site-url';
 import type { Metadata, Viewport } from 'next';
 import { Josefin_Sans, Inter, JetBrains_Mono } from 'next/font/google';
@@ -100,6 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <head>
+        <TokenStyle tokens={settings.theme} />
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
       <body>
