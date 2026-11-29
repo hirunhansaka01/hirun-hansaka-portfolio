@@ -187,7 +187,7 @@ export default function ProjectForm({
         </div>
         <div className="a-panel-body a-form">
           <div className="a-field">
-            <label htmlFor="cover_image_url">Cover image URL</label>
+            <label htmlFor="cover_image_url">Cover image URL — recommended 1920 × 1080 (16:9)</label>
             <input
               id="cover_image_url"
               value={form.cover_image_url}

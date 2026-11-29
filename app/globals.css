@@ -550,6 +550,7 @@ h1, h2, h3, h4 {
   contain-intrinsic-size: auto 480px;
 }
 .project-thumb {
+  aspect-ratio: 16 / 9;
   position: relative;
   overflow: hidden;
   background: var(--bg-raised);
@@ -558,8 +559,9 @@ h1, h2, h3, h4 {
 .project-thumb img {
   display: block;
   width: 100%;
-  height: auto;          /* original proportions, never cropped */
-  object-fit: contain;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
   transition: transform 700ms var(--ease-out);
 }
 .project-thumb::after {
@@ -617,7 +619,7 @@ h1, h2, h3, h4 {
   .card--third,
   .card--full,
   .card--tall { grid-column: span 1; }
-  .project-thumb { aspect-ratio: 16 / 11; }
+  .project-thumb { aspect-ratio: 16 / 9; }
   .card--wide .project-thumb,
   .card--full .project-thumb { aspect-ratio: 16 / 9; }
 }
