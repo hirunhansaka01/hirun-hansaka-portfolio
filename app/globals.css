@@ -1221,17 +1221,21 @@ html[data-fx='on'] .work-grid .project-card[data-grow='true'] {
 @property --ink-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
 
 .ink-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  pointer-events: none;
-  background: var(--ink-color, #FF6300);
-  -webkit-mask-image: radial-gradient(circle var(--ink-r) at var(--ink-x) var(--ink-y), #000 0%, #000 55%, transparent 100%);
-  mask-image: radial-gradient(circle var(--ink-r) at var(--ink-x) var(--ink-y), #000 0%, #000 55%, transparent 100%);
-  opacity: 0;
-  transition: --ink-r 620ms var(--ease-io), opacity 220ms ease;
+  position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+  opacity: 0; clip-path: circle(0 at 50% 50%);
 }
-.ink-overlay[data-active='true'] { opacity: 0.18; --ink-r: 150vmax; }
+
+/* Reveal the actual new page snapshot, rather than interpolating its colours. */
+html[data-theme-transition='running']::view-transition-old(root),
+html[data-theme-transition='running']::view-transition-new(root) {
+  animation: none; mix-blend-mode: normal;
+}
+html[data-theme-transition='running']::view-transition-old(root) { z-index: 1; }
+html[data-theme-transition='running']::view-transition-new(root) { z-index: 2; }
+html[data-theme-transition='running'] *,
+html[data-theme-transition='running'] *::before,
+html[data-theme-transition='running'] *::after { transition: none !important; }
+html[data-theme-transition='running'] .theme-toggle .orb { box-shadow: 0 0 0 5px var(--bg), 0 0 0 6px var(--accent); }
 
 .page-enter { animation: pageIn 600ms var(--ease-out) both; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
