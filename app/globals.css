@@ -1643,7 +1643,7 @@ html[data-intro='skip'] .loader { display: none; }
 }
 
 /* Portrait introduction is timed from the loader's actual removal. */
-.portrait-frame--hero[data-colour] img { transition: filter 850ms ease; }
+.portrait-frame--hero[data-colour] img { transition: filter 350ms ease; }
 .portrait-frame--hero[data-colour='mono'] img { filter: grayscale(1) contrast(1.02); }
 .portrait-frame--hero[data-colour='colour'] img { filter: grayscale(0) contrast(1.02) saturate(1.05); }
 .portrait-frame--hero[data-colour]:hover img { filter: grayscale(1) contrast(1.12); }
@@ -1654,4 +1654,21 @@ html[data-intro='skip'] .loader { display: none; }
 .name-intro[data-playing='false'] .name-intro-letter { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .name-intro[data-playing='false'] .name-intro-letter { opacity: 1; }
+}
+
+/* A non-moving colour fade remains visible for reduced-motion visitors.
+   Explicit duration overrides the older global 0.01ms accessibility reset. */
+@keyframes name-letter-soft {
+  from { opacity: .25; color: #FF6300; }
+  45% { opacity: 1; color: #FF6300; }
+  to { opacity: 1; color: var(--fg, #fff); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .name-intro[data-playing='true'] .name-intro-letter {
+    animation: name-letter-soft 1100ms ease both;
+    animation-duration: 1100ms !important;
+    animation-iteration-count: 1 !important;
+    transform: none;
+  }
+  .name-intro[data-playing='false'] .name-intro-letter { opacity: .25; color: #FF6300; }
 }

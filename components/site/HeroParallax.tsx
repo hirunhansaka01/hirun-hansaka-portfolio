@@ -19,7 +19,7 @@ export default function HeroParallax() {
       if (started) return;
       started = true;
       portrait.dataset.colour = 'mono';
-      hold = setTimeout(() => { portrait.dataset.colour = 'colour'; }, 500);
+      hold = setTimeout(() => { portrait.dataset.colour = 'colour'; }, 150);
     };
     portrait.dataset.colour = 'mono';
     window.addEventListener('hh:intro-complete', reveal);
