@@ -20,17 +20,11 @@ export default async function WorkIndexPage() {
     <ThemeProvider defaultTheme={settings.default_theme} tokens={settings.theme}>
       <SiteHeader wordmark={settings.wordmark || 'HIRUN HANSAKA'} ownerName={settings.owner_name || 'Hirun Hansaka'} />
       <main className="page-enter">
-        <section className="shell" style={{ paddingTop: 'clamp(2.5rem, 6vw, 5rem)', paddingBottom: 'clamp(2rem, 4vw, 3rem)' }}>
-          <span className="eyebrow">Archive</span>
-          <h1 className="hero-title" style={{ fontSize: 'clamp(2.5rem, 9vw, 8rem)', marginTop: '1rem' }}>
-            ALL
-            <br />
-            <span className="accent">PROJECTS.</span>
-          </h1>
-          <p className="lede" style={{ marginTop: '1.5rem' }}>
-            {projects.length} {projects.length === 1 ? 'project' : 'projects'} built and shipped — or
-            still being tinkered with.
-          </p>
+        <section className="shell work-hero">
+          <span className="eyebrow">Selected work / Archive</span>
+          <h1>All <span className="accent">projects.</span></h1>
+          <p>Explore my work in development, design and visual content.</p>
+          <span className="work-hero-count">{projects.length} {projects.length === 1 ? 'project' : 'projects'}</span>
         </section>
 
         <section className="shell" style={{ paddingBottom: 'clamp(4rem, 8vw, 8rem)' }}>
